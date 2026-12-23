@@ -6,25 +6,25 @@ import { authenticate, requireRole } from '../middlewares/authMiddleware';
 
 const router = Router();
 
-// ==========================================
-// RUTA PROTEGIDA: Checkout requiere cuenta
-// ==========================================
+// Checkout de cliente autenticado
 router.post('/checkout', authenticate, validate(createOrderSchema), orderController.checkout);
 
-// ==========================================
-// RUTAS PRIVADAS: El guardia
-// ==========================================
-router.use(authenticate); 
+router.use(authenticate);
 
-// 👇 RUTA PROTEGIDA: Solo el administrador con token puede entrar
-// ¡ESTA ES LA NUEVA RUTA DEL DASHBOARD!
+// Métricas ejecutivas (Super Admin)
 router.get('/admin/stats', requireRole(['SUPER_ADMIN']), orderController.getDashboardStats);
 router.get('/admin/analytics', requireRole(['SUPER_ADMIN']), orderController.getAnalytics);
 
-router.get('/admin/all', requireRole(['SUPER_ADMIN', 'VENDEDOR']), orderController.getAllOrdersForAdmin);
-router.patch('/admin/:id/status', requireRole(['SUPER_ADMIN', 'VENDEDOR']), orderController.updateOrderStatus);
+// Gestión operativa de pedidos y comprobantes (Super Admin, Vendedor, Almacén)
+router.get('/admin/all', requireRole(['SUPER_ADMIN', 'VENDEDOR', 'ALMACEN']), orderController.getAllOrdersForAdmin);
+router.patch('/admin/:id/status', requireRole(['SUPER_ADMIN', 'VENDEDOR', 'ALMACEN']), orderController.updateOrderStatus);
+router.post('/admin/:id/invoice', requireRole(['SUPER_ADMIN', 'VENDEDOR', 'ALMACEN']), orderController.emitOrUpdateInvoice);
+router.post('/admin/:id/notify', requireRole(['SUPER_ADMIN', 'VENDEDOR', 'ALMACEN']), orderController.notifyOrder);
 
-// RUTAS DE USUARIO
+// Comprobante PDF (Cliente propietario o personal autorizado)
+router.get('/:id/invoice/pdf', orderController.downloadInvoicePdf);
+
+// Rutas de usuario
 router.get('/my-orders', orderController.getMyOrders);
 router.get('/:id', orderController.getOrder);
 

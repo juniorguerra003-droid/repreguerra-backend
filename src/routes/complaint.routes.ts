@@ -8,9 +8,9 @@ const router = Router();
 router.post('/', createComplaint);
 
 // GET /api/complaints (Admin)
-router.get('/', authenticate, requireRole(['SUPER_ADMIN', 'ADMIN']), getComplaints);
+router.get('/', authenticate, requireRole(['SUPER_ADMIN', 'VENDEDOR']), getComplaints);
 
 // PATCH /api/complaints/:id/status (Admin)
-router.patch('/:id/status', authenticate, requireRole(['SUPER_ADMIN', 'ADMIN']), updateComplaintStatus);
+router.patch('/:id/status', authenticate, requireRole(['SUPER_ADMIN', 'VENDEDOR']), updateComplaintStatus);
 
 export default router;

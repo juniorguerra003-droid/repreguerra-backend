@@ -1,5 +1,14 @@
 import { z } from 'zod';
 
+const optionalImageSchema = z
+  .string()
+  .refine(
+    (val) => val === '' || val.startsWith('/uploads/') || /^https?:\/\/.+/.test(val),
+    'URL de imagen inválida'
+  )
+  .optional()
+  .nullable();
+
 export const createProductSchema = z.object({
   body: z.object({
     categoryId: z.string().uuid('ID de categoría inválido'),
@@ -12,7 +21,7 @@ export const createProductSchema = z.object({
     precioOferta: z.number().positive('El precio de oferta debe ser mayor a 0').optional().nullable(),
     mostrarPrecio: z.boolean().optional(),
     stock: z.number().int().min(0, 'El stock no puede ser negativo').optional(),
-    imagen_url: z.string().url('URL de imagen inválida').optional(),
+    imagen_url: optionalImageSchema,
     estado: z.boolean().optional(),
   }),
 });
@@ -30,7 +39,7 @@ export const createBulkProductSchema = z.object({
       precioOferta: z.number().positive('El precio de oferta debe ser mayor a 0').optional().nullable(),
       mostrarPrecio: z.boolean().optional(),
       stock: z.number().int().min(0, 'El stock no puede ser negativo').optional(),
-      imagen_url: z.string().url('URL de imagen inválida').optional().or(z.literal('')),
+      imagen_url: optionalImageSchema,
       estado: z.boolean().optional(),
     })
   ).min(1, 'Debe enviar al menos un producto'),
@@ -51,7 +60,7 @@ export const updateProductSchema = z.object({
     precioOferta: z.number().positive().optional().nullable(),
     mostrarPrecio: z.boolean().optional(),
     stock: z.number().int().min(0).optional(),
-    imagen_url: z.string().url().optional(),
+    imagen_url: optionalImageSchema,
     estado: z.boolean().optional(),
   }),
 });
@@ -60,5 +69,6 @@ export const getProductsQuerySchema = z.object({
   query: z.object({
     categoryId: z.string().uuid('ID de categoría inválido').optional(),
     search: z.string().optional(),
+    includeInactive: z.enum(['true', 'false']).optional(),
   }),
 });

@@ -18,11 +18,25 @@ export const errorHandler = (
     });
   }
 
-  // General known errors (example: Prisma unique constraint)
+  // General known errors (Prisma unique constraint, not found, foreign key)
   if (err.code === 'P2002') {
     return res.status(400).json({
       success: false,
       message: 'Un registro con este valor ya existe (Unique Constraint).',
+    });
+  }
+
+  if (err.code === 'P2025') {
+    return res.status(404).json({
+      success: false,
+      message: 'Registro no encontrado.',
+    });
+  }
+
+  if (err.code === 'P2003') {
+    return res.status(409).json({
+      success: false,
+      message: 'No se puede completar la operación porque existen registros asociados.',
     });
   }
 

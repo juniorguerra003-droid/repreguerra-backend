@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/prisma';
 import { catchAsync } from '../utils/catchAsync';
-
-const prisma = new PrismaClient();
 
 // GET /api/banners — público: solo banners activos
 export const getActiveBanners = catchAsync(async (_req: Request, res: Response) => {

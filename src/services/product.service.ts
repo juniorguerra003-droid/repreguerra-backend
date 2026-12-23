@@ -5,8 +5,12 @@ import { createProductSchema, updateProductSchema } from '../schemas/product.sch
 type CreateInput = z.infer<typeof createProductSchema>['body'];
 type UpdateInput = z.infer<typeof updateProductSchema>['body'];
 
-export const getAllProducts = async (filters: { categoryId?: string; search?: string }) => {
-  const whereClause: any = { estado: true };
+export const getAllProducts = async (filters: { categoryId?: string; search?: string; includeInactive?: boolean }) => {
+  const whereClause: any = {};
+
+  if (!filters.includeInactive) {
+    whereClause.estado = true;
+  }
 
   if (filters.categoryId) {
     whereClause.categoryId = filters.categoryId;

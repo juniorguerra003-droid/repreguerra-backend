@@ -48,14 +48,20 @@ model User {
   num_documento   String
   email          String       @unique
   password_hash  String
-  telefono       String?
+  telefono          String?
   direccion_defecto String?
-  rol            Role         @default(CLIENTE)
+  distrito_ciudad   String?
+  referencia_envio  String?
+  mapa_lat          Float?
+  mapa_lng          Float?
+  rol               Role         @default(CLIENTE)
+  activo         Boolean      @default(true)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
   orders         Order[]
   wishlist       Wishlist[]
+  auditLogs      AuditLog[]
 }
 
 model Brand {
@@ -114,6 +120,7 @@ model Order {
 
   orderItems      OrderItem[]
   payment         Payment?
+  invoice         Invoice?
 }
 
 model OrderItem {
@@ -199,4 +206,53 @@ model Complaint {
   
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userNombre  String
+  userRol     String
+  accion      String
+  modulo      String
+  entidadId   String?
+  detalle     String
+  createdAt   DateTime @default(now())
+}
+
+enum InvoiceType {
+  BOLETA
+  FACTURA
+}
+
+model Invoice {
+  id               String      @id @default(uuid())
+  orderId          String      @unique
+  order            Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  tipo             InvoiceType @default(BOLETA)
+  serie            String
+  correlativo      Int
+  numeroCompleto   String      @unique
+  clienteNombre    String
+  clienteTipoDoc   String
+  clienteNumDoc    String
+  clienteDireccion String?
+  subtotal         Decimal     @db.Decimal(10, 2)
+  igv              Decimal     @db.Decimal(10, 2)
+  total            Decimal     @db.Decimal(10, 2)
+  emitidoAt        DateTime    @default(now())
+}
+
+model NotificationLog {
+  id           String   @id @default(uuid())
+  canal        String
+  tipo         String
+  destinatario String
+  asunto       String
+  mensaje      String
+  estadoEnvio  String
+  orderId      String?
+  complaintId  String?
+  createdAt    DateTime @default(now())
 }

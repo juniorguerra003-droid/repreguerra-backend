@@ -13,6 +13,7 @@ import bannerRoutes from './routes/banner.routes';
 import wishlistRoutes from './routes/wishlist.routes';
 import complaintRoutes from './routes/complaint.routes';
 import uploadRoutes from './routes/upload.routes';
+import adminUserRoutes from './routes/adminUser.routes';
 import path from 'path';
 
 const app: Application = express();
@@ -41,6 +42,7 @@ app.use('/api/banners', bannerRoutes);
 app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/admin', adminUserRoutes);
 
 // Global Error Handler
 app.use(errorHandler);

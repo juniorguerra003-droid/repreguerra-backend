@@ -1,6 +1,5 @@
-import { PrismaClient, Brand } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { Brand } from '@prisma/client';
+import prisma from '../config/prisma';
 
 export const getAllBrands = async (includeInactive = false): Promise<Brand[]> => {
   return prisma.brand.findMany({
