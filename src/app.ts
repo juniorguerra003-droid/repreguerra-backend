@@ -14,21 +14,59 @@ import wishlistRoutes from './routes/wishlist.routes';
 import complaintRoutes from './routes/complaint.routes';
 import uploadRoutes from './routes/upload.routes';
 import adminUserRoutes from './routes/adminUser.routes';
+import metricsRoutes from './routes/metrics.routes';
+import prisma from './config/prisma';
 import path from 'path';
 
 const app: Application = express();
 
-// Middlewares
-app.use(helmet({ crossOriginResourcePolicy: false })); // Permite cargar imágenes desde otro origen
-app.use(cors());
-app.use(express.json());
+// Railway / Reverse proxy support (necesario para HTTPS e IPs reales detrás de proxy)
+app.set('trust proxy', 1);
+
+// Configuración dinámica de CORS (soporta lista separada por comas en CORS_ORIGINS o FRONTEND_URL)
+const configuredOrigins = [
+  process.env.FRONTEND_URL,
+  ...(process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',') : []),
+]
+  .map((o) => o?.trim().replace(/\/$/, ''))
+  .filter(Boolean) as string[];
+
+app.use(helmet({ crossOriginResourcePolicy: false }));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || configuredOrigins.length === 0) {
+        return callback(null, true);
+      }
+      const normalized = origin.replace(/\/$/, '');
+      if (
+        configuredOrigins.includes(normalized) ||
+        normalized.startsWith('http://localhost:')
+      ) {
+        return callback(null, true);
+      }
+      return callback(new Error('Origen no permitido por CORS'));
+    },
+    credentials: true,
+  })
+);
+app.use(express.json({ limit: '2mb' }));
 
 // Archivos Estáticos
 app.use('/uploads', express.static(path.join(__dirname, '../public/uploads')));
 
-// Basic health check route
+// Healthchecks para monitoreo y despliegue en Railway
 app.get('/', (req: Request, res: Response) => {
-  res.json({ message: 'E-commerce API is running' });
+  res.json({ status: 'ok', message: 'Representaciones Guerra API activa' });
+});
+
+app.get('/api/health', async (_req: Request, res: Response) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: 'ok', db: 'connected', timestamp: new Date().toISOString() });
+  } catch {
+    res.status(503).json({ status: 'degraded', db: 'unreachable' });
+  }
 });
 
 // Routes definition
@@ -43,6 +81,7 @@ app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/admin', adminUserRoutes);
+app.use('/api/metrics', metricsRoutes);
 
 // Global Error Handler
 app.use(errorHandler);

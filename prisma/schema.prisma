@@ -106,6 +106,7 @@ model Product {
 
   orderItems  OrderItem[]
   wishlist    Wishlist[]
+  siteEvents  SiteEvent[]
 }
 
 model Order {
@@ -255,4 +256,23 @@ model NotificationLog {
   orderId      String?
   complaintId  String?
   createdAt    DateTime @default(now())
+}
+
+
+model SiteEvent {
+  id              String   @id @default(uuid())
+  tipo            String
+  ruta            String?
+  productId       String?
+  product         Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  terminoBusqueda String?
+  resultadosCount Int?
+  dispositivo     String?
+  origen          String?
+  sessionId       String?
+  createdAt       DateTime @default(now())
+
+  @@index([tipo, createdAt])
+  @@index([createdAt])
+  @@index([productId])
 }

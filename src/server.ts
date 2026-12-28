@@ -5,7 +5,7 @@ dotenv.config();
 import app from './app';
 import prisma from './config/prisma';
 
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 const startServer = async () => {
   try {
@@ -13,8 +13,8 @@ const startServer = async () => {
     await prisma.$connect();
     console.log('✅ Base de datos conectada exitosamente');
 
-    app.listen(PORT, () => {
-      console.log(`🚀 Servidor corriendo en el puerto ${PORT}`);
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`🚀 Servidor corriendo en 0.0.0.0:${PORT}`);
     });
   } catch (error) {
     console.error('❌ Error al iniciar el servidor:', error);
