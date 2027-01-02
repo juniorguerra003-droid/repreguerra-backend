@@ -120,7 +120,7 @@ export const updateUserByAdmin = async (
     updatePayload.activo = data.activo;
     cambios.push(data.activo ? 'cuenta reactivada' : 'cuenta suspendida');
   }
-  if (data.password && data.password.trim().length >= 6) {
+  if (data.password && data.password.trim().length >= 10) {
     updatePayload.password_hash = await hashPassword(data.password.trim());
     cambios.push('contraseña restablecida');
   }

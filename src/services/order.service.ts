@@ -81,14 +81,17 @@ export const checkout = async (body: any, userId?: string) => {
             }
         });
 
-        await tx.payment.create({
-            data: {
-                orderId: order.id,
-                metodo_pago: body.metodo_pago || 'TARJETA',
-                estado_pago: 'PENDIENTE',
-                ...(comprobante_url ? { comprobante_url } : {}),
-            }
-        });
+        // Registro de pago preservado para futura activación de pasarela/métodos de pago
+        if (process.env.PAYMENTS_ENABLED === 'true' && body.metodo_pago) {
+            await tx.payment.create({
+                data: {
+                    orderId: order.id,
+                    metodo_pago: body.metodo_pago,
+                    estado_pago: 'PENDIENTE',
+                    ...(comprobante_url ? { comprobante_url } : {}),
+                }
+            });
+        }
 
         return order;
     });

@@ -1,16 +1,30 @@
 import { Router } from 'express';
-import { createComplaint, getComplaints, updateComplaintStatus } from '../controllers/complaint.controller';
+import {
+  createComplaint,
+  getComplaints,
+  updateComplaintStatus,
+} from '../controllers/complaint.controller';
 import { authenticate, requireRole } from '../middlewares/authMiddleware';
+import { validate } from '../middlewares/validateMiddleware';
+import { complaintLimiter } from '../middlewares/rateLimiters';
+import {
+  createComplaintSchema,
+  updateComplaintStatusSchema,
+} from '../schemas/complaint.schema';
 
 const router = Router();
 
-// POST /api/complaints (Público, para clientes)
-router.post('/', createComplaint);
+// Público con límite por IP y validación estricta
+router.post('/', complaintLimiter, validate(createComplaintSchema), createComplaint);
 
-// GET /api/complaints (Admin)
+// Admin
 router.get('/', authenticate, requireRole(['SUPER_ADMIN', 'VENDEDOR']), getComplaints);
-
-// PATCH /api/complaints/:id/status (Admin)
-router.patch('/:id/status', authenticate, requireRole(['SUPER_ADMIN', 'VENDEDOR']), updateComplaintStatus);
+router.patch(
+  '/:id/status',
+  authenticate,
+  requireRole(['SUPER_ADMIN', 'VENDEDOR']),
+  validate(updateComplaintStatusSchema),
+  updateComplaintStatus
+);
 
 export default router;

@@ -1,11 +1,12 @@
 import { Router } from 'express';
 import { metricsController } from '../controllers/metrics.controller';
 import { authenticate, requireRole } from '../middlewares/authMiddleware';
+import { metricsTrackLimiter } from '../middlewares/rateLimiters';
 
 const router = Router();
 
-// Endpoint público ligero para registrar visitas, búsquedas y clics
-router.post('/track', (req, res) => metricsController.track(req, res));
+// Endpoint público ligero con límite de peticiones por IP
+router.post('/track', metricsTrackLimiter, (req, res) => metricsController.track(req, res));
 
 // Resumen analítico exclusivo para Super Admin
 router.get(

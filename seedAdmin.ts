@@ -1,39 +1,47 @@
-import { PrismaClient } from '@prisma/client';
-import bcrypt from 'bcrypt';
+import dotenv from 'dotenv';
+dotenv.config();
+import prisma from './src/config/prisma';
+import { hashPassword } from './src/utils/hash';
 
-const prisma = new PrismaClient();
+async function seedAdmin() {
+  const email = process.env.ADMIN_INITIAL_EMAIL?.trim().toLowerCase();
+  const initialPassword = process.env.ADMIN_INITIAL_PASSWORD?.trim();
 
-async function main() {
-  const passwordHash = await bcrypt.hash('admin123', 10);
+  if (!email || !initialPassword || initialPassword.length < 10) {
+    console.error(
+      'Defina ADMIN_INITIAL_EMAIL y ADMIN_INITIAL_PASSWORD (mínimo 10 caracteres) en variables de entorno antes de ejecutar seedAdmin.'
+    );
+    process.exit(1);
+  }
 
-  const admin = await prisma.user.upsert({
-    where: { email: 'admin@repreguerra.com' },
-    update: {
-      rol: 'SUPER_ADMIN',
-      password_hash: passwordHash,
-    },
-    create: {
-      nombre_completo: 'Super Administrador',
-      tipo_documento: 'DNI',
-      num_documento: '00000000',
-      email: 'admin@repreguerra.com',
-      password_hash: passwordHash,
-      telefono: '999999999',
-      rol: 'SUPER_ADMIN',
-    },
-  });
+  try {
+    const passwordHash = await hashPassword(initialPassword);
 
-  console.log('✅ SUPER_ADMIN creado exitosamente:');
-  console.log('Email:', admin.email);
-  console.log('Contraseña: admin123');
-  console.log('Rol:', admin.rol);
+    const admin = await prisma.user.upsert({
+      where: { email },
+      update: {
+        rol: 'SUPER_ADMIN',
+        password_hash: passwordHash,
+        activo: true,
+      },
+      create: {
+        nombre_completo: 'Administrador Principal',
+        tipo_documento: 'DNI',
+        num_documento: '00000000',
+        email,
+        password_hash: passwordHash,
+        rol: 'SUPER_ADMIN',
+        telefono: '999999999',
+      },
+    });
+
+    console.log('Usuario SUPER_ADMIN configurado para:', admin.email);
+  } catch (error) {
+    console.error('Error configurando usuario administrador:', error);
+    process.exit(1);
+  } finally {
+    await prisma.$disconnect();
+  }
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+seedAdmin();

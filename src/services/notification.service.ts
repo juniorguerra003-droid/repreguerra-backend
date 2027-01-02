@@ -25,6 +25,15 @@ function isSmtpConfigured(): boolean {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 }
 
+function escapeHtml(raw: unknown): string {
+  return String(raw ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export async function dispatchEmailNotification(params: {
   to?: string | null;
   subject: string;
@@ -154,13 +163,13 @@ export async function notifyOrderStatusAndInvoice(orderId: string) {
         <p style="margin: 4px 0 0; font-size: 12px; color: #93c5fd;">Actualización de Pedido y Comprobante Electrónico</p>
       </div>
       <div style="border: 1px solid #e2e8f0; border-top: none; padding: 24px; border-radius: 0 0 12px 12px;">
-        <p>Hola <strong>${clientName}</strong>,</p>
-        <p>Te informamos que tu pedido <strong>#${shortOrder}</strong> ${humanStatus}.</p>
+        <p>Hola <strong>${escapeHtml(clientName)}</strong>,</p>
+        <p>Te informamos que tu pedido <strong>#${escapeHtml(shortOrder)}</strong> ${escapeHtml(humanStatus)}.</p>
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 14px; border-radius: 8px; margin: 16px 0;">
-          <p style="margin: 4px 0;"><strong>Comprobante:</strong> ${invoice.tipo} ${invoice.numeroCompleto}</p>
+          <p style="margin: 4px 0;"><strong>Comprobante:</strong> ${escapeHtml(invoice.tipo)} ${escapeHtml(invoice.numeroCompleto)}</p>
           <p style="margin: 4px 0;"><strong>Subtotal:</strong> S/ ${Number(invoice.subtotal).toFixed(2)}</p>
           <p style="margin: 4px 0;"><strong>IGV (18%):</strong> S/ ${Number(invoice.igv).toFixed(2)}</p>
-          <p style="margin: 4px 0;"><strong>Importe Total:</strong> S/ ${totalFormatted}</p>
+          <p style="margin: 4px 0;"><strong>Importe Total:</strong> S/ ${escapeHtml(totalFormatted)}</p>
         </div>
         <p style="font-size: 13px; color: #475569;">Adjuntamos tu comprobante electrónico en formato PDF.</p>
       </div>
@@ -229,10 +238,10 @@ export async function notifyComplaintResolution(complaint: {
         <p style="margin: 4px 0 0; font-size: 12px;">Representaciones Guerra S.A.C. · Hoja #${shortId}</p>
       </div>
       <div style="border: 1px solid #e2e8f0; border-top: none; padding: 24px; border-radius: 0 0 12px 12px;">
-        <p>Estimado(a) <strong>${complaint.nombres}</strong>,</p>
-        <p>Hemos actualizado el estado de su ${complaint.tipoReclamo.toLowerCase()} a <strong>${complaint.estado}</strong>.</p>
+        <p>Estimado(a) <strong>${escapeHtml(complaint.nombres)}</strong>,</p>
+        <p>Hemos actualizado el estado de su ${escapeHtml(complaint.tipoReclamo.toLowerCase())} a <strong>${escapeHtml(complaint.estado)}</strong>.</p>
         <div style="background: #f8fafc; border-left: 4px solid #1d4ed8; padding: 14px; margin: 16px 0;">
-          <p style="margin: 0; font-size: 13px; white-space: pre-wrap;">${respuestaTexto}</p>
+          <p style="margin: 0; font-size: 13px; white-space: pre-wrap;">${escapeHtml(respuestaTexto)}</p>
         </div>
         <p style="font-size: 12px; color: #64748b;">Jr. Pachitea 373, Cercado de Lima | repre_guerra@hotmail.com</p>
       </div>
